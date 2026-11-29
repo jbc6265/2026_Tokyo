@@ -10,17 +10,17 @@
 /* 레이아웃: PC 3단(탭|내용|지도) → 태블릿 2단(탭|지도+내용) → 모바일 1단(상단 탭바/지도/내용) */
 :root{
   --bg:#F4F6F8; --panel:#FFFFFF; --fg:#1E2A38; --muted:#5D6B7A; --line:#DCE2E8;
-  --map:#EAF0F4; --rail:#9BC53D; --accent:#B23A48; --soft:#F9EDEF;
+  --map:#EAF0F4; --rail:#9BC53D; --accent:#B23A48; --soft:#F9EDEF; --snow:rgba(120,145,175,.55); --snowbg:linear-gradient(180deg,#EAF1F8 0%,#F4F6F8 340px);
   --d1:#E4572E; --d2:#2E86AB; --d3:#2F9E62; --d4:#D98E1F; --d5:#7A6C8F;
   --display:"Gowun Batang","AppleMyungjo",serif; --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --gut:max(16px,env(safe-area-inset-left,0px));
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0F1720; --panel:#16212C; --fg:#E7EDF3; --muted:#9AA9B8; --line:#2A3846; --map:#1B2936; --rail:#7FA82E; --accent:#E07A86; --soft:#2A1E24; color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0F1720; --panel:#16212C; --fg:#E7EDF3; --muted:#9AA9B8; --line:#2A3846; --map:#1B2936; --rail:#7FA82E; --accent:#E07A86; --soft:#2A1E24; color-scheme:dark}
+  --bg:#0F1720; --panel:#16212C; --fg:#E7EDF3; --muted:#9AA9B8; --line:#2A3846; --map:#1B2936; --rail:#7FA82E; --accent:#E07A86; --soft:#2A1E24; --snow:rgba(255,255,255,.8); --snowbg:linear-gradient(180deg,#0B1A2C 0%,#0F1720 380px); color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1720; --panel:#16212C; --fg:#E7EDF3; --muted:#9AA9B8; --line:#2A3846; --map:#1B2936; --rail:#7FA82E; --accent:#E07A86; --soft:#2A1E24; --snow:rgba(255,255,255,.8); --snowbg:linear-gradient(180deg,#0B1A2C 0%,#0F1720 380px); color-scheme:dark}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55;overflow-x:hidden;word-break:keep-all}
+body{margin:0;background:var(--bg);background-image:var(--snowbg);background-repeat:no-repeat;color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55;overflow-x:hidden;word-break:keep-all}
 a{color:var(--accent)}
 .app{max-width:1440px;margin:0 auto;padding:24px var(--gut) 40px;display:grid;gap:20px;
   grid-template-columns:210px minmax(0,1fr) minmax(0,1.05fr);
@@ -30,6 +30,20 @@ a{color:var(--accent)}
 header{grid-area:head;display:grid;gap:6px}
 .eyebrow{font-size:12px;letter-spacing:.12em;color:var(--accent);font-weight:600}
 h1{font-family:var(--display);font-size:clamp(24px,4vw,38px);line-height:1.2;margin:0;text-wrap:balance}
+/* 크리스마스 장식: 눈(캔버스, 콘텐츠 뒤) + 헤더 트리 + 바닥 눈 언덕 */
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.app{position:relative;z-index:1}
+.snowhill{position:fixed;left:0;right:0;bottom:0;height:70px;pointer-events:none;z-index:0;opacity:.9}
+.snowhill path{fill:var(--panel)}
+.htitle{display:flex;align-items:center;gap:14px;min-width:0}
+.tree{width:74px;height:92px;flex:0 0 auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.15))}
+.tree .light{animation:twinkle 2.4s ease-in-out infinite}
+.tree .light:nth-of-type(2n){animation-delay:.8s}.tree .light:nth-of-type(3n){animation-delay:1.6s}
+.tree .star{transform-origin:50px 9px;animation:glow 3s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes glow{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.tree .light,.tree .star{animation:none}}
+@media (max-width:767px){.tree{width:50px;height:62px}.htitle{gap:10px}.snowhill{height:44px}}
 .hrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
 .sheetbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:999px;background:#188038;color:#fff;
   font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
@@ -129,10 +143,22 @@ ul.pts{margin:10px 0 0;padding-left:18px;font-size:13.5px;display:grid;gap:3px}
 </style>
 </head>
 <body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<svg class="snowhill" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C180 10 320 60 520 34 C720 8 860 56 1060 30 C1220 10 1340 40 1440 26 L1440 70 L0 70 Z"/></svg>
 <div class="app" id="app">
   <header>
     <div class="eyebrow">TOKYO · 2026.12.20 – 12.24 · 4박 5일</div>
-    <div class="hrow"><h1>병철이와 성은이의 2026년 도쿄 여행</h1>
+    <div class="hrow"><div class="htitle"><svg class="tree" viewBox="0 0 100 124" role="img" aria-label="크리스마스 트리">
+        <rect x="43" y="104" width="14" height="16" rx="2" fill="#8B5A2B"/>
+        <polygon points="50,14 22,52 34,52 14,80 30,80 8,108 92,108 70,80 86,80 66,52 78,52" fill="#2F8F4E"/>
+        <polygon points="50,14 36,33 64,33" fill="#3BAA5E"/>
+        <path d="M30 60 Q50 70 70 58 M22 88 Q50 100 80 86" stroke="#F2C94C" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <circle class="light" cx="38" cy="45" r="3.2" fill="#E4572E"/><circle class="light" cx="60" cy="42" r="3.2" fill="#F2C94C"/>
+        <circle class="light" cx="44" cy="66" r="3.4" fill="#2E86AB"/><circle class="light" cx="64" cy="70" r="3.4" fill="#E4572E"/>
+        <circle class="light" cx="30" cy="94" r="3.6" fill="#F2C94C"/><circle class="light" cx="52" cy="96" r="3.6" fill="#E07A86"/>
+        <circle class="light" cx="72" cy="92" r="3.6" fill="#2E86AB"/>
+        <polygon class="star" points="50,1 53.5,8 61,8.6 55.2,13.4 57.2,21 50,16.8 42.8,21 44.8,13.4 39,8.6 46.5,8" fill="#F2C94C"/>
+      </svg><h1>병철이와 성은이의 2026년 도쿄 여행</h1></div>
       <a class="sheetbtn" href="https://docs.google.com/spreadsheets/d/1d8iWFRC7rHdliS1mHhO4vICMVsDFEmEtGFiq7NIrOSo/edit" target="_blank" rel="noopener"><span aria-hidden="true">📊</span> 전체 일정 구글 시트로 보기</a></div>
   </header>
   <nav class="side" role="tablist" id="tabs" aria-label="여행 정보 메뉴"></nav>
@@ -316,6 +342,22 @@ function focusKey(key,fromList){
   if(fromList&&pin&&matchMedia("(max-width:1099px)").matches)document.getElementById("mapcol").scrollIntoView({block:"start",behavior:"smooth"});
 }
 addEventListener("hashchange",()=>{render();scrollTo({top:0})});
+/* ---------- 눈 내리는 배경 (움직임 줄이기 설정이면 정지된 눈) ---------- */
+(function(){
+  const cv=document.getElementById("snow"),cx=cv.getContext("2d");
+  const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W,H,flakes=[],dpr=Math.min(devicePixelRatio||1,2);
+  function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+    const n=Math.round(Math.min(140,W*H/9000));
+    flakes=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.4+0.8,s:Math.random()*0.6+0.3,d:Math.random()*Math.PI*2}));draw()}
+  function draw(){cx.clearRect(0,0,W,H);cx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--snow").trim()||"#fff";
+    cx.beginPath();flakes.forEach(f=>{cx.moveTo(f.x,f.y);cx.arc(f.x,f.y,f.r,0,Math.PI*2)});cx.fill()}
+  function tick(){flakes.forEach(f=>{f.y+=f.s*(1+f.r*0.35);f.d+=0.01;f.x+=Math.sin(f.d)*0.35;
+    if(f.y>H+4){f.y=-4;f.x=Math.random()*W}if(f.x>W+4)f.x=-4;if(f.x<-4)f.x=W+4});draw();
+    if(!document.hidden)requestAnimationFrame(tick)}
+  addEventListener("resize",size);size();
+  if(!still){requestAnimationFrame(tick);document.addEventListener("visibilitychange",()=>{if(!document.hidden)requestAnimationFrame(tick)})}
+})();
 let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(render,200)});
 render();
 </script>
