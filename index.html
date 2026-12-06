@@ -271,6 +271,11 @@ V.flight={label:"항공편",ic:"✈",map:false,render(){
     <dl class="kv">${f.after.map(a=>`<dt>${esc(a[0])}</dt><dd>${esc(a[1])}</dd>`).join("")}</dl></section>`).join("")
    +`<section class="card tips"><h3>✈ 항공 체크리스트</h3><ul>${TRIP.flightNotes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></section>`;
 }};
+V.entry={label:"입국 준비",ic:"🛂",map:false,render(){
+  return `<section class="card"><h2>Visit Japan Web</h2>
+    <p class="lead">입국심사·세관 QR은 여기서 로그인해 확인하세요.</p>
+    <div class="pills" style="margin-top:10px"><a href="https://www.vjw.digital.go.jp/" target="_blank" rel="noopener">🔑 Visit Japan Web 로그인</a><a href="https://services.digital.go.jp/ko/visit-japan-web/" target="_blank" rel="noopener">📖 이용 안내 (한국어)</a></div></section>`;
+}};
 V.hotel={label:"숙소정보",ic:"🏨",map:true,render(){
   const cols=[COLORS[0],COLORS[3]];
   drawMap(TRIP.hotels.map((h,i)=>({lat:h.lat,lng:h.lng,color:cols[i],num:i+1,label:h.name,key:"h"+i})),[],true);
@@ -318,7 +323,7 @@ V.food={label:"맛집&카페",ic:"☕",map:true,render(){
 }};
 
 /* ---------- 탭 · 라우팅 ---------- */
-const ORDER=[["all"],["flight","hotel"],DAYS.map(d=>"day"+d.day),["shop","food"]];
+const ORDER=[["all"],["flight","entry","hotel"],DAYS.map(d=>"day"+d.day),["shop","food"]];
 const GROUPS=["","여행 준비","일정","추천 리스트"];
 const tabsEl=document.getElementById("tabs");
 ORDER.forEach((keys,gi)=>{
